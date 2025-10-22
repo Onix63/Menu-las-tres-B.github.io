@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Menú Delicioso</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Roboto&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #f9f2ec 0%, #f1c4c4 50%, #a18cd1 100%);
+      min-height: 100vh;
+      color: #333;
+      overflow-x: hidden;
+    }
+    header {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+      color: #4b2e83;
+      text-shadow: 1px 1px 3px #b19cd9;
+      font-size: 40px;
+      user-select: none;
+    }
+    .menu-container {
+      max-width: 900px;
+      margin: 0 auto 3rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      padding: 0 1rem;
+      justify-items: center;
+    }
+    .product-card {
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 15px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      width: 100%;
+      max-width: 350px;
+    }
+    .product-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+    }
+    .product-subtitle {
+      text-align: center;
+      font-weight: bold;
+      font-size: 30px;
+      font-family: 'Times New Roman', Times, serif;
+      color: #1bcec5;
+      margin-top: 0.5rem;
+    }
+    .product-image {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 15px 15px 0 0;
+      filter: drop-shadow(0 3px 5px rgba(161,140,209,0.5));
+    }
+    .product-name {
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: #5a2e7e;
+      padding: 1rem;
+      text-align: center;
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* MODAL */
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 1000;
+      padding: 1rem;
+    }
+    .modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 15px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      box-shadow: 0 8px 25px rgba(81, 51, 141, 0.5);
+      position: relative;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .modal-content h2 {
+      margin-top: 0;
+      color: #2e537e;
+      font-family: 'Pacifico', cursive;
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .modal-content img {
+      max-width: 300px;
+      max-height: 300px;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      margin: 0 auto 1rem auto;
+      display: block;
+      filter: drop-shadow(0 3px 6px rgba(161,140,209,0.6));
+      object-fit: cover;
+    }
+    .modal-content h3 {
+      margin-bottom: 0.4rem;
+      color: #7b3fa1;
+    }
+    .modal-content p {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      white-space: pre-line;
+    }
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: #a18cd1;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 35px;
+      height: 35px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(161,140,209,0.6);
+      transition: background-color 0.3s ease;
+    }
+    .close-btn:hover {
+      background: #7b3fa1;
+    }
+    footer {
+      text-align: center;
+      padding: 1rem;
+      color: #4b2e83;
+      font-size: 0.9rem;
+      user-select: none;
+      font-family: 'Pacifico', cursive;
+    }
+
+    @media (max-width: 480px) {
+      .menu-container {
+        padding: 0;
+        justify-items: center;
+      }
+      .product-card {
+        width: 85%;
+        max-width: 300px;
+      }
+      .product-image {
+        aspect-ratio: 5 / 4;
+      }
+      .modal-content img {
+        max-width: 200px;
+        max-height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>MENÚ LAS TRES B<br>
+  (bueno, bonito y barato)</header>
+  <main class="menu-container">
+
+    <div class="product-card" data-id="1">
+      <div class="product-subtitle">Plato de entrada</div>
+      <img class="product-image" src="img/aritos de cebolla.png" alt="Aritos de cebolla" />
+      <div class="product-name">Aritos de cebolla</div>
+    </div>
+
+    <div class="product-card" data-id="2">
+      <div class="product-subtitle">Segundo plato</div>
+      <img class="product-image" src="img/sandich.jfif" alt="Sandwich de miga" />
+      <div class="product-name">Sandwich de miga</div>
+    </div>
+
+    <div class="product-card" data-id="3">
+      <div class="product-subtitle">Refresco</div>
+      <img class="product-image" src="img/limin con piña.jfif" alt="Limonada con piña" />
+      <div class="product-name">Limonada con piña</div>
+    </div>
+
+    <div class="product-card" data-id="4">
+      <div class="product-subtitle">Banderines</div>
+      <img class="product-image" src="img/Banderines.png" alt="Banderines" />
+      <div class="product-name">Banderines</div>
+    </div>
+
+    <div class="product-card" data-id="5">
+      <div class="product-subtitle">Capuchino</div>
+      <img class="product-image" src="img/capuchino1.jpg" alt="Capuchino" />
+      <div class="product-name">Capuchino</div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeBtn">&times;</button>
+      <h2 id="modalTitle"></h2>
+      <img id="modalImage" src="" alt="" />
+      <h3>Descripción</h3>
+      <p id="modalDescription"></p>
+      <h3>Ingredientes</h3>
+      <p id="modalIngredients"></p>
+      <h3>Preparación</h3>
+      <p id="modalPreparation"></p>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 Menú las tres B. ¡Buen provecho!
+  </footer>
+
+  <script>
+    const products = {
+      1: {
+        title: 'Aritos de cebolla',
+        image: 'img/aritos de cebolla.png',
+        description: 'Crujientes y dorados aros de cebolla, ideales como entrada o acompañamiento. Fáciles de preparar y con un sabor irresistible.',
+        ingredients: `• 2 cebollas grandes  
+• 1 taza de harina de trigo  
+• 1 huevo  
+• 1 cucharadita de levadura o polvo de hornear  
+• ½ taza de agua fría  
+• Aceite para freír  
+• Sal al gusto`,
+        preparation: `1. Pela las cebollas y córtalas en rodajas de aproximadamente 1 cm de grosor.  
+2. Separa con cuidado los aros y colócalos en un recipiente con agua. Déjalos reposar unos 30 minutos.  
+3. Escúrrelos y sécalos ligeramente con papel de cocina.  
+4. En un bol, mezcla la harina, la levadura, la sal, el huevo y el agua fría hasta obtener una masa ligera y sin grumos.  
+5. Calienta aceite en una sartén a fuego medio-alto.  
+6. Sumerge los aros de cebolla en la mezcla y fríelos hasta que estén dorados y crujientes.  
+7. Escúrrelos sobre papel absorbente y sírvelos calientes.`
+      },
+      2: {
+        title: 'Sandwich de miga',
+        image: 'img/sandich.jfif',
+        description: 'Los sándwiches de miga son un tipo de sándwich frío, tradicionalmente consumido en Argentina. Se caracterizan por estar elaborados con pan de miga blanco, sin corteza, y rellenos con ingredientes finamente picados o laminados. Son populares en reuniones sociales, eventos familiares, cumpleaños, y como opción de comida rápida ligera.',
+        ingredients: `• 200 g de jamón  
+• 2 huevos  
+• Sal  
+• Mantequilla (opcional)`,
+        preparation: `1. Hervir los huevos durante 10 minutos, pelarlos y picarlos.  
+2. Mezclar el huevo con sal a gusto.  
+3. Sobre una lámina de pan de miga integral, colocar una capa de jamón y luego el huevo picado.  
+4. Tapar con otra lámina de pan y presionar suavemente.  
+5. Cortar los bordes y dividir en porciones.  
+6. Conservar en frío hasta servir.`
+      },
+      3: {
+        title: 'Limonada con piña',
+        image: 'img/limin con piña.jfif',
+        description: 'Refrescante bebida natural hecha con piña fresca y jugo de limón. Ideal para acompañar comidas o disfrutar en días calurosos.',
+        ingredients: `• 2 rodajas de piña fresca  
+• Jugo de 1 limón  
+• 1 cucharada de azúcar  
+• 1 vaso de agua fría  
+• Hielo al gusto`,
+        preparation: `1. Coloca la piña, el jugo de limón, el azúcar y el agua en una licuadora.  
+2. Licúa hasta que todo esté bien integrado.  
+3. Cuela si deseas una textura más suave.  
+4. Sirve con hielo y decora con una rodaja de piña o limón.`
+      },
+      4: {
+        title: 'Banderines',
+        image: 'img/Banderines.png',
+        description: 'Una deliciosa banderilla con el toque perfecto entre crujiente por fuera y suave por dentro. Salchicha jugosa envuelta en una masa dorada de maíz, frita al punto justo para un sabor irresistible. Ideal para disfrutar caliente, con tu salsa favorita. ¡Una mordida y te enamoras!',
+        ingredients: `• 1 salchicha  
+• 1 palito de brocheta o de madera  
+• 4 cucharadas de harina de trigo  
+• 1 pizca de sal  
+• 1 huevo pequeño (usar la mitad batida aprox.)  
+• 3 cucharadas de agua (ajustar si la masa queda muy espesa)  
+• Aceite suficiente para freír`,
+        preparation: `1. Preparar la salchicha: Sécala bien y colócala en el palito de brocheta.  
+2. Hacer la mezcla: En un recipiente pequeño, mezcla la harina y la sal. Agrega el huevo y el agua poco a poco, hasta obtener una masa espesa y uniforme (como masa para panqueques, pero más densa).  
+3. Rebozar: Coloca la mezcla en un vaso alto y sumerge la salchicha completamente hasta cubrirla con la masa.  
+4. Freír: Calienta aceite en una sartén profunda a fuego medio (aprox. 170 °C). Fríe la banderilla girándola hasta que esté dorada y crujiente por todos lados (3–5 minutos).  
+5. Servir: Escurre el exceso de aceite y sirve caliente con salsa barbacoa, kétchup o mostaza.`
+      },
+      5: {
+        title: 'Capuchino Espumoso',
+        image: 'img/capuchino1.jpg',
+        description: 'Un capuchino casero, cremoso y espumoso, preparado al estilo artesanal con café DXN. Su textura aireada y su aroma intenso lo convierten en la bebida perfecta para disfrutar en cualquier momento del día. Ideal para acompañar postres o simplemente relajarte con una taza caliente.',
+        ingredients: `• 1 taza de agua  
+• 1½ cucharaditas de café DXN (o café instantáneo de tu preferencia)  
+• 1 cucharadita de azúcar (ajusta al gusto)`,
+        preparation: `1. Vierte un chorrito de agua en la licuadora y licúa durante 30 segundos para oxigenar el agua.  
+2. Agrega el café DXN y el azúcar al gusto.  
+3. Licúa a velocidad baja (nivel 1) hasta que la mezcla empiece a formar espuma.  
+4. Usa una espátula para incorporar los bordes y lograr una textura más cremosa.  
+5. Si la mezcla aún no está lo suficientemente esponjosa, añade un poco más de café en el centro y continúa licuando.  
+6. Licúa hasta obtener una mezcla espesa, aireada y con buena espuma.  
+7. Sirve en una taza y decora con tu salsa o topping favorito (chocolate, caramelo o canela).`
+      }
+    };
+
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalImage = document.getElementById('modalImage');
+    const modalDescription = document.getElementById('modalDescription');
+    const modalIngredients = document.getElementById('modalIngredients');
+    const modalPreparation = document.getElementById('modalPreparation');
+    const closeBtn = document.getElementById('closeBtn');
+
+    document.querySelectorAll('.product-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const id = card.getAttribute('data-id');
+        const product = products[id];
+        modalTitle.textContent = product.title;
+        modalImage.src = product.image;
+        modalImage.alt = product.title;
+        modalDescription.textContent = product.description;
+        modalIngredients.textContent = product.ingredients;
+        modalPreparation.textContent = product.preparation;
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    closeBtn.addEventListener('click', () => {
+      modal.classList.remove('active');
+      document.body.style.overflow = 'auto';
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+      }
+    });
+  </script>
+</body>
+</html>
